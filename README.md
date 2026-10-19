@@ -30,7 +30,7 @@ pip install -r requirements.txt
 The code was tested with Python 3.13 and the package versions in `requirements.txt`. Running the
 ConvTransformer is much faster on a CUDA GPU; training requires one.
 
-**Data.** Download the three HDF5 files (14.6 GB) from Zenodo (DOI to be added) into `data/`:
+**Data.** Download the three HDF5 files (14.6 GB) from Zenodo, [doi:10.5281/zenodo.23461742](https://doi.org/10.5281/zenodo.23461742), into `data/`:
 
 ```
 data/train_centered.h5     11.6 GB   impact-centered waveforms in volts, reference speeds and masses
