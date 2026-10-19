@@ -5,7 +5,7 @@
   "creators": [
     {"name": "Kasapis, Spiridon", "affiliation": "Department of Astrophysical Sciences, Princeton University"}
   ],
-  "license": "MIT",
+  "license": "mit",
   "keywords": ["IMAP", "IDEX", "interstellar dust", "interplanetary dust", "machine learning", "transformer"],
   "access_right": "open"
 }
