@@ -13,8 +13,9 @@ channels, trained and evaluated with ten-fold cross-validation.
 | `models/` | The ten trained models of the paper, one per fold |
 | `results/` | Their predictions (`v_kfold_predictions.csv`) and the figures |
 
-All scripts read `../data/normalized_kfold_centered.h5` (see `../dataset`); pass `--data_dir` to use
-another folder.
+All scripts read `../data/normalized_kfold_centered.h5`, which `python ../dataset/normalize_kfold_centered.py`
+builds from the three downloaded HDF5 files (~15 minutes; see `../README.md`); pass `--data_dir` to
+use another folder.
 
 ## Reproduce the predictions of the paper
 

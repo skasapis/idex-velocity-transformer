@@ -1,8 +1,10 @@
 # Dataset: from the scope recordings to the HDF5 files
 
-The analyses read four HDF5 files from `../data/`, which can be downloaded (see `../README.md`).
-This folder contains the code that builds them from the raw LeCroy oscilloscope recordings of the
-2025 IDEX engineering-model calibration campaign at the dust accelerator.
+The analyses read four HDF5 files from `../data/`. The three `_centered` files can be downloaded from
+Zenodo (see `../README.md`), and the fourth, `normalized_kfold_centered.h5`, is built from them with
+`python normalize_kfold_centered.py` (step 3 below, ~15 minutes). This folder contains the code that
+builds all of them from the raw LeCroy oscilloscope recordings of the 2025 IDEX engineering-model
+calibration campaign at the dust accelerator.
 
 ## Input
 

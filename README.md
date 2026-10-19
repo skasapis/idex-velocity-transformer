@@ -30,13 +30,19 @@ pip install -r requirements.txt
 The code was tested with Python 3.13 and the package versions in `requirements.txt`. Running the
 ConvTransformer is much faster on a CUDA GPU; training requires one.
 
-**Data.** Download the four HDF5 files (27.5 GB) from Zenodo (DOI to be added) into `data/`:
+**Data.** Download the three HDF5 files (14.6 GB) from Zenodo (DOI to be added) into `data/`:
 
 ```
-data/train_centered.h5                 11.6 GB   waveforms in volts, used by no_ml/ and dataset/histograms.py
-data/val_centered.h5                    1.5 GB
-data/test_centered.h5                   1.5 GB
-data/normalized_kfold_centered.h5      12.9 GB   model input with the ten folds, used by ConvTransformer/
+data/train_centered.h5     11.6 GB   impact-centered waveforms in volts, reference speeds and masses
+data/val_centered.h5        1.5 GB
+data/test_centered.h5       1.5 GB
+```
+
+The ConvTransformer reads a fourth file with the normalized waveforms and the ten folds, which you
+build once from these three (~15 minutes, 12.9 GB):
+
+```bash
+python dataset/normalize_kfold_centered.py     # -> data/normalized_kfold_centered.h5
 ```
 
 All scripts look for the data in `data/` by default and take a `--data-dir` / `--data_dir` option
@@ -53,6 +59,7 @@ bash reproduce.sh
 which runs, in order:
 
 ```bash
+python dataset/normalize_kfold_centered.py     # model input, if data/ does not have it yet
 cd ConvTransformer
 python predict.py                  # predictions of the ten trained models -> results/v_kfold_predictions.csv
 python plot_predictions.py         # true vs predicted speed (training, validation, test)
