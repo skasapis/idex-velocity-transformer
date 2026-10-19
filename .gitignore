@@ -1,0 +1,9 @@
+# downloaded data (see README.md)
+data/
+# regenerated outputs that are not part of the repository
+no_ml/results/fit_pages/
+ConvTransformer/models_retrained/
+ConvTransformer/results_retrained/
+wandb/
+__pycache__/
+*.out

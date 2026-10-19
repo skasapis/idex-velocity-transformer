@@ -1,0 +1,5 @@
+estimator,n,fraction_of_all_impacts,estimator_rmse,estimator_r2,estimator_pearson,estimator_spearman,estimator_error_factor,ml_same_impacts_rmse,ml_same_impacts_r2,ml_same_impacts_pearson,ml_same_impacts_spearman,ml_same_impacts_error_factor
+"ML, all impacts",4136,1.0000,,,,,,5.143,0.6877,0.8318,0.8382,1.396
+"rise time, calibration curve",2917,0.7053,34.67,-13.96,0.6337,0.7307,3.121,5.1,0.6763,0.8256,0.8348,1.366
+"rise time, power law (out-of-fold)",3658,0.8844,7.449,0.3062,0.5779,0.612,1.566,5.18,0.6645,0.8185,0.8093,1.369
+"QI/QT, calibration curve",3039,0.7348,18.86,-4.17,0.295,0.3998,2.382,5.054,0.6288,0.7965,0.7713,1.332

@@ -1,0 +1,9 @@
+# Tested with Python 3.13.2
+numpy==2.2.6
+scipy==1.15.3
+h5py==3.13.0
+matplotlib==3.10.1
+pandas==2.2.3
+scikit-learn==1.6.1    # dataset/create_dataset.py
+torch==2.6.0           # ConvTransformer/
+# optional, for train.py --wandb:  wandb==0.19.9

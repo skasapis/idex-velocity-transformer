@@ -1,0 +1,11 @@
+{
+  "title": "idex-velocity-transformer: speed estimation of IMAP/IDEX dust impacts with a ConvTransformer",
+  "upload_type": "software",
+  "description": "Code and the ten trained models for the paper 'Using Transformers to Characterize IMAP/IDEX Interstellar and Interplanetary Dust Velocities' (Kasapis et al., in preparation): building the dataset from the IDEX engineering-model calibration recordings, the traditional rise-time and QI/QT speed estimators, and the training and evaluation of the ConvTransformer speed model.",
+  "creators": [
+    {"name": "Kasapis, Spiridon", "affiliation": "Department of Astrophysical Sciences, Princeton University"}
+  ],
+  "license": "MIT",
+  "keywords": ["IMAP", "IDEX", "interstellar dust", "interplanetary dust", "machine learning", "transformer"],
+  "access_right": "open"
+}

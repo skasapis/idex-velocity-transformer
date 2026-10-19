@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, together with the paper."
+title: "idex-velocity-transformer: speed estimation of IMAP/IDEX dust impacts with a ConvTransformer"
+authors:
+  - family-names: Kasapis
+    given-names: Spiridon
+    affiliation: "Department of Astrophysical Sciences, Princeton University"
+license: MIT
+repository-code: "https://github.com/skasapis/idex-velocity-transformer"
+keywords:
+  - IMAP
+  - IDEX
+  - interstellar dust
+  - interplanetary dust
+  - machine learning
+  - transformer
