@@ -2,19 +2,30 @@
 
 ## Reproducibility Steps
 
-1. First, clone the repository.
-2. To set up the virtual environment and install dependencies, iinstall
-    [uv](https://docs.astral.sh/uv/getting-started/installation/).
-	if you don't have it alreayd, and run `uv sync`.
-4. Create a folder under the cloned repository called `data/`, and download
-    the raw waveform data from the
-    [Zenodo archive](https://doi.org/10.5281/zenodo.23461742) into that folder.
-5. Process the normalized dataset:
-    ```shell
-    uv run dataset/normalize_kfold_centered.py
-    ```
-    Once this is done, check that `data/normalized_kfold_centered.h5` was generated.
-6.
+### Initial setup
+
+First, clone the repository.
+To set up the virtual environment and install dependencies, install [uv](https://docs.astral.sh/uv/getting-started/installation/) if you don't have
+it already.
+Finally, run `uv sync`.
+
+Create a folder under the cloned repository called `data/`, and download the three impact-centered HDF5 files (14.6 GB: `train_centered.h5`, `val_centered.h5`, `test_centered.h5`) from the [Zenodo archive](https://doi.org/10.5281/zenodo.23461742) into that folder.
+Once that's done, you may process the normalized dataset:
+```shell
+uv run dataset/normalize_kfold_centered.py
+```
+This takes about 15 minutes.
+Once complete, check that `data/normalized_kfold_centered.h5` was generated.
+
+### Reproducing the results without re-training
+
+This step could take take ~35 minutes with a CUDA GPU.
+It is recommended to run it with CUDA.
+From the root of the repository, run:
+
+```shell
+bash reproduce.sh
+```
 
 # Old README
 
