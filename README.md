@@ -17,89 +17,20 @@ uv run dataset/normalize_kfold_centered.py
 This takes about 15 minutes.
 Once complete, check that `data/normalized_kfold_centered.h5` was generated.
 
+
+
 ### Reproducing the results without re-training
 
+The ten trained models of the paper are in `ConvTransformer/models/`.
+Using the already-trained models, a script is provided to reproduce the results of the paper.
 It is recommended to run it with a GPU.
 This step could take about 20 minutes with a GPU (CUDA or MPS), and prohibitively long on a CPU.
 From the root of the repository, run:
 ```shell
 bash reproduce.sh
 ```
-This will reprooduce the results of the paper with the already trained models.
 
-## Contents
-
-| Folder / file | What it does |
-|---|---|
-| `dataset/` | Builds the HDF5 files from the raw oscilloscope recordings; dataset figure |
-| `ConvTransformer/` | The model: training, prediction with the trained models, figures; `models/` holds the ten trained models of the paper |
-| `no_ml/` | The traditional estimators: pulse fits, rise-time and Q<sub>I</sub>/Q<sub>T</sub> calibrations, comparison with the model |
-| `make_paper_figures.py` | The baseline and speed-comparison figures of the paper |
-| `reproduce.sh` | Option 1 below in one command |
-
-Each folder has its own README with the details.
-
-## Setup
-
-```bash
-pip install -r requirements.txt
-```
-
-The code was tested with Python 3.13 and the package versions in `requirements.txt`. Running the
-ConvTransformer is much faster on a CUDA GPU; training requires one.
-
-**Data.** Download the three HDF5 files (14.6 GB) from Zenodo, [doi:10.5281/zenodo.23461742](https://doi.org/10.5281/zenodo.23461742), into `data/`:
-
-```
-data/train_centered.h5     11.6 GB   impact-centered waveforms in volts, reference speeds and masses
-data/val_centered.h5        1.5 GB
-data/test_centered.h5       1.5 GB
-```
-
-The ConvTransformer reads a fourth file with the normalized waveforms and the ten folds, which you
-build once from these three (~15 minutes, 12.9 GB):
-
-```bash
-python dataset/normalize_kfold_centered.py     # -> data/normalized_kfold_centered.h5
-```
-
-All scripts look for the data in `data/` by default and take a `--data-dir` / `--data_dir` option
-otherwise. `dataset/README.md` shows how the files are built from the raw recordings.
-
-**Models.** The ten trained models of the paper are in `ConvTransformer/models/`, one per fold.
-
-## Option 1: reproduce the results of the paper with the trained models
-
-```bash
-bash reproduce.sh
-```
-
-which runs, in order:
-
-```bash
-python dataset/normalize_kfold_centered.py     # model input, if data/ does not have it yet
-cd ConvTransformer
-python predict.py                  # predictions of the ten trained models -> results/v_kfold_predictions.csv
-python plot_predictions.py         # true vs predicted speed (training, validation, test)
-python velocity_error_bins.py      # error as a function of speed: figure and table
-cd ../no_ml
-python fit_all.py --workers 8      # pulse fits of all impacts -> results/fits.csv
-python rise_time_plot.py           # rise-time calibration curve and power law
-python qi_qt_plot.py               # QI/QT calibration
-python compare_with_ml.py          # traditional estimators vs the model on the same impacts
-cd ..
-python dataset/histograms.py       # dataset figure
-python make_paper_figures.py       # baseline fits and speed comparison figures
-```
-
-The figures of the paper are written to `figures/` (dataset, baseline fits, speed comparison) and
-`ConvTransformer/results/` (error as a function of speed). The numbers of the paper's tables are in
-`no_ml/results/comparison_with_ml.csv` and `ConvTransformer/results/velocity_error_bins.csv`, and
-every script prints the numbers it computes. The predictions, fits and results of the paper are
-included, so the plotting steps also run without the data. The model reaches a test RMSE of
-5.14 km/s, a Spearman correlation of 0.84 and an error factor of 1.40.
-
-## Option 2: train the models
+### Re-training the models
 
 ```bash
 cd ConvTransformer
