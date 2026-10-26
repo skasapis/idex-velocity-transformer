@@ -109,7 +109,8 @@ def compute_inverse_density_weights(y_norm, n_bins=WEIGHT_N_BINS, smooth_sigma=W
 
 
 # training requires a GPU (checked in __main__); predict.py imports this module and also runs on a CPU
-DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+DEVICE = torch.device('cuda' if torch.cuda.is_available()
+                      else 'mps' if torch.backends.mps.is_available() else 'cpu')
 torch.backends.cudnn.benchmark = True
 
 

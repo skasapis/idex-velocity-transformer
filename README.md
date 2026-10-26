@@ -19,8 +19,8 @@ Once complete, check that `data/normalized_kfold_centered.h5` was generated.
 
 ### Reproducing the results without re-training
 
-This step could take take ~35 minutes with a CUDA GPU.
-It is recommended to run it with CUDA.
+This step could take take ~35 minutes with a CUDA or MPS GPU.
+It is recommended to run it with a GPU.
 From the root of the repository, run:
 
 ```shell
