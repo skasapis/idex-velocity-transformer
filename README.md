@@ -1,5 +1,13 @@
 # IDEX impact speeds with machine learning
 
+## Setup
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
+2. `uv sync`
+3. 
+
+# Old README
+
 Code, trained models and results for the paper *Using Transformers to Characterize IMAP/IDEX
 Interstellar and Interplanetary Dust Velocities* (Kasapis et al., in preparation).
 

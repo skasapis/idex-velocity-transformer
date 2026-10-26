@@ -1,0 +1,15 @@
+[project]
+name = "idex-velocity-transformer"
+version = "0.1.0"
+description = "IDEX impact speeds with machine learning"
+readme = "README.md"
+requires-python = ">=3.13.2"
+dependencies = [
+    "h5py==3.13.0",
+    "matplotlib==3.10.1",
+    "numpy==2.2.6",
+    "pandas==2.2.3",
+    "scikit-learn==1.6.1",
+    "scipy==1.15.3",
+    "torch==2.6.0",
+]
