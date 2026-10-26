@@ -19,24 +19,13 @@ Once complete, check that `data/normalized_kfold_centered.h5` was generated.
 
 ### Reproducing the results without re-training
 
-This step could take take ~35 minutes with a CUDA or MPS GPU.
 It is recommended to run it with a GPU.
+This step could take about 20 minutes with a GPU (CUDA or MPS), and prohibitively long on a CPU.
 From the root of the repository, run:
-
 ```shell
 bash reproduce.sh
 ```
-
-# Old README
-
-Code, trained models and results for the paper *Using Transformers to Characterize IMAP/IDEX
-Interstellar and Interplanetary Dust Velocities* (Kasapis et al., in preparation).
-
-A convolutional transformer (ConvTransformer) predicts the speed of a dust impact from the full
-waveforms of the six channels of the Interstellar Dust Experiment (IDEX) on NASA's IMAP mission. It
-is trained and evaluated with ten-fold cross-validation on 4136 dust-accelerator impacts recorded
-with the IDEX engineering model in 2025, and compared with the two traditional IDEX speed
-estimators, the target rise time and the ion-grid to target charge ratio.
+This will reprooduce the results of the paper with the already trained models.
 
 ## Contents
 
