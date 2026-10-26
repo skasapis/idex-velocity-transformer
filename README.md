@@ -1,10 +1,20 @@
 # IDEX impact speeds with machine learning
 
-## Setup
+## Reproducibility Steps
 
-1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
-2. `uv sync`
-3. 
+1. First, clone the repository.
+2. To set up the virtual environment and install dependencies, iinstall
+    [uv](https://docs.astral.sh/uv/getting-started/installation/).
+	if you don't have it alreayd, and run `uv sync`.
+4. Create a folder under the cloned repository called `data/`, and download
+    the raw waveform data from the
+    [Zenodo archive](https://doi.org/10.5281/zenodo.23461742) into that folder.
+5. Process the normalized dataset:
+    ```shell
+    uv run dataset/normalize_kfold_centered.py
+    ```
+    Once this is done, check that `data/normalized_kfold_centered.h5` was generated.
+6.
 
 # Old README
 
