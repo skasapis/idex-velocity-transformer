@@ -14,7 +14,7 @@ cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")}"
 rm -f results_retrained/v_kfold_predictions.csv          # train.py appends to it
 for fold in 1 2 3 4 5 6 7 8 9 10; do
     echo "=== fold ${fold} ==="
-    python train.py --fold "${fold}" "$@"
+    uv run python train.py --fold "${fold}" "$@"
 done
-python plot_predictions.py --out_dir results_retrained
-python velocity_error_bins.py --out_dir results_retrained
+uv run python plot_predictions.py --out_dir results_retrained
+uv run python velocity_error_bins.py --out_dir results_retrained

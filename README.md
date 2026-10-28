@@ -17,8 +17,6 @@ uv run dataset/normalize_kfold_centered.py
 This takes about 15 minutes.
 Once complete, check that `data/normalized_kfold_centered.h5` was generated.
 
-
-
 ### Reproducing the results without re-training
 
 The ten trained models of the paper are in `ConvTransformer/models/`.

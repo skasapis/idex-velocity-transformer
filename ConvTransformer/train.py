@@ -20,7 +20,7 @@ The defaults are the settings of the paper; train_all_folds.sh runs all ten fold
 
 Usage: python train.py --fold 1 [--data_dir ../data] [--out_dir results_retrained]
                        [--models_dir models_retrained] [--wandb]
-Requires a CUDA GPU and enough memory to hold the fold's waveforms (~32 GB).
+Requires a CUDA or Apple MPS GPU and enough memory to hold the fold's waveforms (~32 GB).
 """
 
 import os
@@ -342,8 +342,8 @@ if __name__ == '__main__':
     parser.add_argument('--dataset', type=str, default='normalized_kfold_centered.h5',
                          help='k-fold HDF5 file in --data_dir')
     args = parser.parse_args()
-    if not torch.cuda.is_available():
-        raise RuntimeError('CUDA GPU not found. Training requires a GPU.')
+    if DEVICE.type == 'cpu':
+        raise RuntimeError('No CUDA or MPS GPU found. Training requires a GPU.')
 
     seed = args.seed if args.seed is not None else random.randint(0, 2**31 - 1)
     torch.manual_seed(seed)
