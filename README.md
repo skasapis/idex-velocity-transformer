@@ -17,8 +17,6 @@ uv run dataset/normalize_kfold_centered.py
 This takes about 15 minutes.
 Once complete, check that `data/normalized_kfold_centered.h5` was generated.
 
-### Reproducing the results without re-training
-
 The ten trained models of the paper are in `ConvTransformer/models/`.
 Using the already-trained models, a script is provided to reproduce the results of the paper.
 It is recommended to run it with a GPU.
@@ -28,20 +26,27 @@ From the root of the repository, run:
 bash reproduce.sh
 ```
 
-### Re-training the models
-
+To re-train the models from scratch:
 ```bash
-cd ConvTransformer
-bash train_all_folds.sh            # trains the ten folds -> models_retrained/, results_retrained/
-cd ../no_ml
-python compare_with_ml.py --predictions ../ConvTransformer/results_retrained/v_kfold_predictions.csv
+bash ConvTransformer/train_all_folds.sh
+# trains the ten folds -> ConvTransformer/models_retrained/, ConvTransformer/results_retrained/
 ```
 
-`train_all_folds.sh` trains one model per fold with the settings of the paper and plots its
-predictions. Each fold takes about 40 minutes on one GPU and needs ~32 GB of memory; on a Slurm
-cluster, submit it with `sbatch --gres=gpu:1 --mem=48G --time=12:00:00 train_all_folds.sh`. The
-models and predictions of the paper are left untouched. Training on a GPU is not bit-for-bit
-deterministic, so retrained models give slightly different numbers.
+Note that this takes ~400 minutes on a GPU.
+`train_all_folds.sh` trains one model per fold with the settings used for the paper and plots its
+predictions.
+Each fold takes about 40 minutes on one GPU and needs ~32 GB of memory.
+On a Slurm-powered cluster, submit it from `ConvTransformer/` with something like `sbatch --gres=gpu:1 --mem=48G --time=12:00:00 train_all_folds.sh`.
+Training on a GPU is not deterministic, so retrained models give slightly different numbers.
+To compare the retrained models with the models used for the paper results, print the scores of both from their
+saved predictions:
+```bash
+# models used for the paper results
+uv run ConvTransformer/plot_predictions.py --out_dir results          
+
+# retrained models
+uv run ConvTransformer/plot_predictions.py --out_dir results_retrained
+```
 
 ## Citation
 
