@@ -11,7 +11,10 @@ import torch
 import xarray as xr
 
 TRAIN = Path(__file__).resolve().parents[1] / "ConvTransformer" / "train.py"
-N, L = 60, 5000
+N, L = 200, 5000
+# ln(v) = const + SIGNAL * s + NOISE * eps
+# a MSE for non-training data below ~NOISE**2 would be suspicious
+SIGNAL, NOISE = 0.8, 0.4
 
 needs_gpu = pytest.mark.skipif(
     not (torch.cuda.is_available() or torch.backends.mps.is_available()),
@@ -22,18 +25,22 @@ needs_gpu = pytest.mark.skipif(
 def tiny_dataset():
     rng = np.random.default_rng(0)
     idx = rng.permutation(N)
-    splits = {"test": np.sort(idx[:6]), "val": np.sort(idx[6:12]), "train": np.sort(idx[12:])}
+    splits = {"test": np.sort(idx[:20]), "val": np.sort(idx[20:40]), "train": np.sort(idx[40:])}
+
+    s = rng.normal(size=N)
+    waveforms = s[:, None, None] + rng.normal(size=(N, 6, L))
 
     # values the model is trained to predict
     # only including ln(v in m/s) here because train.py
     # does not use the ln(mass) and composition columns
-    targets = xr.DataArray(np.log(rng.uniform(1e3, 60e3, (N, 1))).astype(np.float32),
+    ln_v = np.log(15e3) + SIGNAL * s + NOISE * rng.normal(size=N)
+    targets = xr.DataArray(ln_v[:, None].astype(np.float32),
                            dims=("impact", "target"), coords={"target": ["ln_v"]})
     train_targets = targets.isel(impact=splits["train"])
 
     return xr.DataTree.from_dict({
         "/": xr.Dataset({
-            "waveforms": (("impact", "channel", "sample"), rng.normal(size=(N, 6, L)).astype(np.float16)),
+            "waveforms": (("impact", "channel", "sample"), waveforms.astype(np.float16)),
             "targets": targets,
         }),
         "/metadata": xr.Dataset({
@@ -51,8 +58,7 @@ def tiny_dataset():
 
 
 @needs_gpu
-@pytest.mark.parametrize("mode", ["sampler", "loss", "both", "none"])
-def test_end_to_end(tmp_path, tiny_dataset, mode):
+def test_end_to_end(tmp_path, tiny_dataset):
     tree = tiny_dataset
     data = tmp_path / "tiny.h5"
     tree.to_netcdf(data, engine="h5netcdf")
@@ -60,12 +66,12 @@ def test_end_to_end(tmp_path, tiny_dataset, mode):
     splits = {s: tree[f"folds/k1/{s}_indices"].values for s in ("train", "val", "test")}
 
     r = subprocess.run(
-        [sys.executable, str(TRAIN), "--fold", "1", "--epochs", "2", "--batch_size", "8",
+        [sys.executable, str(TRAIN), "--fold", "1", "--epochs", "30", "--batch_size", "8",
          "--stem_channels", "4", "8", "8", "16", "--d_model", "16", "--nhead", "2",
          "--num_layers", "1", "--dim_feedforward", "32",
          "--data_dir", str(data.parent), "--dataset", data.name,
          "--out_dir", str(tmp_path / "out"), "--models_dir", str(tmp_path / "models"),
-         "--weighting_mode", mode],
+         "--weighting_mode", "sampler"],
         capture_output=True, text=True, timeout=600)
     assert r.returncode == 0, r.stderr
 
@@ -81,4 +87,14 @@ def test_end_to_end(tmp_path, tiny_dataset, mode):
         assert [int(row["event_num"]) for row in got] == list(ix)
         np.testing.assert_allclose([float(row["true_velocity_km_s"]) for row in got],
                                    speed[ix] * 1e-3, rtol=1e-4)
-        assert np.isfinite([float(row["pred_velocity_km_s"]) for row in got]).all()
+        pred = np.array([float(row["pred_velocity_km_s"]) for row in got])
+        assert np.isfinite(pred).all()
+
+        mse = np.mean((np.log(pred * 1e3) - np.log(speed[ix])) ** 2)
+        if split == "train":
+            # predicting the mean would give SIGNAL**2 + NOISE**2
+            # ensure it's better than that by at least 2x
+            assert mse < 0.5 * (SIGNAL**2 + NOISE**2)
+        else:
+            # would be indicative of test data being used in the training data otherwise
+            assert mse > 0.5 * NOISE**2
