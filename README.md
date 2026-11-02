@@ -48,6 +48,13 @@ uv run ConvTransformer/plot_predictions.py --out_dir results
 uv run ConvTransformer/plot_predictions.py --out_dir results_retrained
 ```
 
+## Test Suites
+
+A reproducible test suite can be found in `tests/`. To run it:
+```bash
+uv run pytest
+```
+
 ## Citation
 
 If you use this code, please cite the paper (Kasapis et al., in preparation) and the archived version
