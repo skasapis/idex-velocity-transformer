@@ -1,16 +1,14 @@
 """End-to-end test of ConvTransformer/train.py on a tiny synthetic k-fold HDF5 file."""
 
 import csv
-import subprocess
+import runpy
 import sys
-from pathlib import Path
 
 import numpy as np
 import pytest
 import torch
 import xarray as xr
 
-TRAIN = Path(__file__).resolve().parents[1] / "ConvTransformer" / "train.py"
 N, L = 200, 5000
 # ln(v) = const + SIGNAL * s + NOISE * eps
 # a MSE for non-training data below ~NOISE**2 would be suspicious
@@ -58,22 +56,21 @@ def tiny_dataset():
 
 
 @needs_gpu
-def test_end_to_end(tmp_path, tiny_dataset):
+def test_end_to_end(tmp_path, tiny_dataset, monkeypatch):
     tree = tiny_dataset
     data = tmp_path / "tiny.h5"
     tree.to_netcdf(data, engine="h5netcdf")
     speed = np.exp(tree["targets"].sel(target="ln_v").values)
     splits = {s: tree[f"folds/k1/{s}_indices"].values for s in ("train", "val", "test")}
 
-    r = subprocess.run(
-        [sys.executable, str(TRAIN), "--fold", "1", "--epochs", "30", "--batch_size", "8",
-         "--stem_channels", "4", "8", "8", "16", "--d_model", "16", "--nhead", "2",
-         "--num_layers", "1", "--dim_feedforward", "32",
-         "--data_dir", str(data.parent), "--dataset", data.name,
-         "--out_dir", str(tmp_path / "out"), "--models_dir", str(tmp_path / "models"),
-         "--weighting_mode", "sampler"],
-        capture_output=True, text=True, timeout=600)
-    assert r.returncode == 0, r.stderr
+    monkeypatch.setattr(sys, "argv", [
+        "", "--fold", "1", "--epochs", "30", "--batch_size", "8",
+        "--stem_channels", "4", "8", "8", "16", "--d_model", "16", "--nhead", "2",
+        "--num_layers", "1", "--dim_feedforward", "32",
+        "--data_dir", str(data.parent), "--dataset", data.name,
+        "--out_dir", str(tmp_path / "out"), "--models_dir", str(tmp_path / "models"),
+        "--weighting_mode", "sampler"])
+    runpy.run_module("train", run_name="__main__")
 
     ckpts = list((tmp_path / "models").glob("*.pt"))
     assert len(ckpts) == 1
