@@ -13,3 +13,13 @@ dependencies = [
     "scipy==1.15.3",
     "torch==2.6.0",
 ]
+
+[dependency-groups]
+dev = [
+    "h5netcdf>=1.8.2",
+    "pytest>=9.2.0",
+    "xarray>=2026.9.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
