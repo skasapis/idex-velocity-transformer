@@ -2,8 +2,6 @@
 
 ## Reproducibility Steps
 
-### Initial setup
-
 First, clone the repository.
 To set up the virtual environment and install dependencies, install [uv](https://docs.astral.sh/uv/getting-started/installation/) if you don't have
 it already.
