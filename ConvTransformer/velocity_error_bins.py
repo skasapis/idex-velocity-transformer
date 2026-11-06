@@ -6,8 +6,10 @@ full speed range, and plots, for each split (training / validation / testing):
 
     main panel, left axis  (black): median absolute relative error |v_pred - v_true| / v_true  (%)
     main panel, right axis (blue):  median absolute error          |v_pred - v_true|           (km/s)
-    top panel:                      histogram of all predictions per bin (training, validation
-                                    and testing together)
+    top panel (shaded, overlapping): number of calibration impacts per bin of TRUE speed (ground
+                                     truth, blue) and number of test-set (out-of-sample) predictions
+                                     per bin of PREDICTED speed (orange); every impact is in the
+                                     test set of exactly one fold, so both count 4136 impacts
 
 The splits are told apart by open markers (circle / triangle / square). A CSV with the
 per-bin statistics (count, median absolute error in km/s, median / mean absolute
@@ -26,6 +28,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+from matplotlib.ticker import LogLocator
 import numpy as np
 import pandas as pd
 
@@ -37,6 +40,7 @@ SPLITS = [('train', 'Training',   'o'),
           ('val',   'Validation', '^'),
           ('test',  'Testing',    's')]
 C_ABS, C_REL = 'tab:blue', 'black'        # km/s axis (right), % axis (left): axis, ticks and lines
+C_SAMPLES, C_PREDS = '#103a71', '#ee7421'  # top panel: true speeds, predicted speeds
 
 LABEL_FONTSIZE = 14
 TICK_FONTSIZE = 12
@@ -73,7 +77,6 @@ def main():
     fig, (ax_n, ax_rel) = plt.subplots(2, 1, figsize=(12, 5.25), sharex=True,
                                        gridspec_kw={'height_ratios': [1, 3.0]})
     ax_abs = ax_rel.twinx()                      # km/s on the right axis
-    total_counts = np.zeros(N_BINS, dtype=int)   # all splits together, for the top panel
     for split, label, marker in SPLITS:
         sub = df[df['split'] == split]
         med, med_abs, counts = [], [], []
@@ -105,7 +108,6 @@ def main():
         for axis, y, color in ((ax_abs, med_abs, C_ABS), (ax_rel, med, C_REL)):
             axis.plot(centers, y, '-', color=color, alpha=0.6)
             axis.plot(centers, y, marker, ls='none', ms=MARKER_SIZE, mfc='none', color=color)
-        total_counts += counts
 
     ax_rel.set_xscale('log')
     ax_abs.set_yscale('log')
@@ -123,14 +125,27 @@ def main():
                for _, lab, m in SPLITS]
     ax_abs.legend(handles=handles, fontsize=LEGEND_FONTSIZE, loc='upper center', ncol=3, framealpha=0.9)
 
-    ax_n.stairs(total_counts, edges, fill=True, color='0.65', edgecolor='0.3', lw=1)
+    # top panel: samples (true speeds) and test predictions (predicted speeds) per bin, both
+    # from the test rows, in which every impact appears exactly once
+    test = df[df['split'] == 'test']
+    n_samples, _ = np.histogram(test['true_velocity_km_s'], bins=edges)
+    n_preds, _ = np.histogram(test['pred_velocity_km_s'], bins=edges)
+    n_outside = len(test) - n_preds.sum()
+    if n_outside:
+        print(f'{n_outside} test predictions fall outside {edges[0]:.2f}-{edges[-1]:.2f} km/s '
+              'and are not in the top panel')
+    for counts, color, label in ((n_samples, C_SAMPLES, 'Ground truth'), (n_preds, C_PREDS, 'Predictions')):
+        ax_n.stairs(counts, edges, fill=True, color=color, alpha=0.5, label=label)
     ax_n.set_yscale('log')
+    ax_n.yaxis.set_major_locator(LogLocator(base=10, numticks=10))   # label every decade
+    ax_n.set_ylim(0.7, max(n_samples.max(), n_preds.max()) * 1.5)
+    ax_n.set_ylabel('Samples', fontsize=HIST_LABEL_FONTSIZE)
+    ax_n.tick_params(axis='y', which='both', labelsize=HIST_TICK_FONTSIZE)
+    ax_n.legend(fontsize=HIST_TICK_FONTSIZE, loc='upper left', framealpha=0.9)
     for side in ('top', 'right', 'bottom'):          # keep only the left axis line
         ax_n.spines[side].set_visible(False)
     ax_n.tick_params(axis='x', which='both', bottom=False)
     ax_rel.set_xlabel('True velocity (km/s)')
-    ax_n.set_ylabel('# Samples', fontsize=HIST_LABEL_FONTSIZE)
-    ax_n.tick_params(axis='y', which='both', labelsize=HIST_TICK_FONTSIZE)
 
     fig.tight_layout()
     fig.subplots_adjust(hspace=0)                     # histogram sits directly on the main panel
