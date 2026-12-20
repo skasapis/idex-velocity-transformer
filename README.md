@@ -1,5 +1,7 @@
 # IDEX impact speeds with machine learning
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25451117.svg)](https://doi.org/10.5281/zenodo.25451117)
+
 ## Reproducibility Steps
 
 First, clone the repository.
@@ -55,9 +57,11 @@ uv run pytest
 
 ## Citation
 
-If you use this code, please cite the paper (Kasapis et al., in preparation) and the archived version
-of the code on Zenodo (DOI to be added). GitHub's "Cite this repository" button gives the citation of
-the code.
+If you use this code, please cite the paper (Kasapis et al., submitted) and the archived version
+of the code on Zenodo: v1.0.0, the version used in the paper, is
+[doi:10.5281/zenodo.25451117](https://doi.org/10.5281/zenodo.25451117), and
+[doi:10.5281/zenodo.25451116](https://doi.org/10.5281/zenodo.25451116) always resolves to the latest
+version. GitHub's "Cite this repository" button gives the citation of the code.
 
 ## License
 

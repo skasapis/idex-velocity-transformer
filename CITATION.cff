@@ -6,6 +6,16 @@ authors:
     given-names: Spiridon
     affiliation: "Department of Astrophysical Sciences, Princeton University"
 license: MIT
+version: v1.0.0
+date-released: "2026-12-20"
+doi: 10.5281/zenodo.25451117
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25451117
+    description: "Archived version v1.0.0, used in the paper"
+  - type: doi
+    value: 10.5281/zenodo.25451116
+    description: "All versions (resolves to the latest)"
 repository-code: "https://github.com/skasapis/idex-velocity-transformer"
 keywords:
   - IMAP
