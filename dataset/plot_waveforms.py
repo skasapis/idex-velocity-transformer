@@ -96,14 +96,14 @@ def model_input_axis(mean, std):
 
 
 def plot(time_us, waveforms, means, stds, title, out_stem):
-    fig, axes = plt.subplots(len(CHANNELS), 1, figsize=(7, 12), sharex=True,
+    fig, axes = plt.subplots(len(CHANNELS), 1, figsize=(10, 12), sharex=True,
                              gridspec_kw={'hspace': 0.12})
     window = (time_us >= TIME_WINDOW_US[0]) & (time_us <= TIME_WINDOW_US[1])
     for ax, label, waveform, mean, std in zip(axes, CHANNEL_LABELS, waveforms, means, stds):
         ax.plot(time_us[window], waveform[window], color=LINE_COLOR, lw=0.5, rasterized=True)
         ax.axvline(0.0, color='gray', ls=':', lw=0.8)
         ax.tick_params(labelsize=TICK_FONTSIZE)
-        ax.set_ylabel(f'{label}\n(V)', fontsize=LABEL_FONTSIZE)
+        ax.set_ylabel(f'{label} (V)', fontsize=LABEL_FONTSIZE)
         secondary = ax.secondary_yaxis('right', functions=model_input_axis(mean, std))
         secondary.tick_params(labelsize=TICK_FONTSIZE, colors='#b3501b')
         secondary.set_ylabel('Model input', fontsize=LABEL_FONTSIZE - 2, color='#b3501b')
