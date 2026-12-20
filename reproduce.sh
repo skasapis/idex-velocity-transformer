@@ -22,4 +22,5 @@ echo "=== Traditional estimators: pulse fits, calibrations, comparison with the 
 
 echo "=== Paper figures"
 uv run dataset/histograms.py
+uv run dataset/plot_waveforms.py
 uv run make_paper_figures.py

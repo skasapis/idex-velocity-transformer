@@ -27,6 +27,7 @@ python create_dataset.py --lab-dir /path/to/lab_data            # -> ../data/{tr
 python create_dataset_centered.py --lab-dir /path/to/lab_data   # -> ../data/{train,val,test}_centered.h5
 python normalize_kfold_centered.py                              # -> ../data/normalized_kfold_centered.h5
 python histograms.py                                            # -> ../figures/histograms.png/.pdf
+python plot_waveforms.py                                        # -> ../figures/waveforms.png/.pdf
 ```
 
 1. `create_dataset.py` collects the impacts that have a reference speed and all six channels (4146)
@@ -45,6 +46,9 @@ python histograms.py                                            # -> ../figures/
    deviation of each fold's training impacts are stored with the fold.
 4. `histograms.py` draws the distributions of speed, mass and particle material (the paper's
    dataset figure).
+5. `plot_waveforms.py` draws the six waveforms of one impact (default: run `2025_01_28_run1`, event
+   398, 17.4 km/s), in volts and in the normalized units of the model input (the paper's appendix
+   figure). Other impacts can be chosen with `--run` and `--event`.
 
 ## Output files
 
