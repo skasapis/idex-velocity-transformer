@@ -1,10 +1,10 @@
 """Appendix figure of the paper: the six IDEX waveforms of one calibration impact.
 
 Each row shows one channel (C3-C5 time-of-flight at low, medium and high gain, C6 ion grid,
-C7/C8 target at low/high gain), over the full impact-centered record (left column, -227 to
-+248 us) and around the impact (right column). The left axis of every panel is the recorded
-voltage, as stored in the LeCroy .trc file (the _centered files keep these values, only cropped
-to the common window). The right axis gives the same curve in the units of the model input:
+C7/C8 target at low/high gain) from -5 to +20 us around the trigger, where the impact signals
+are; the model itself receives the full impact-centered record, -227 to +248 us. The left
+axis of every panel is the recorded voltage, as stored in the LeCroy .trc file (the _centered
+files keep these values, only cropped to the common window). The right axis gives the same curve in the units of the model input:
 sign(V) * log(1 + |V|), z-scored with the mean and standard deviation of that channel over the
 training impacts of the fold in which the impact is a test impact
 (dataset/normalize_kfold_centered.py). Because the transform is monotonic, both axes label the
@@ -35,7 +35,7 @@ CHANNEL_LABELS = (r'$\mathrm{TOF_L}$', r'$\mathrm{TOF_M}$', r'$\mathrm{TOF_H}$',
 # densely sampled 15-23 km/s population; its out-of-sample prediction is 17.5 km/s.
 DEFAULT_RUN = '2025_01_28_run1'
 DEFAULT_EVENT = 398
-ZOOM_US = (-5.0, 40.0)   # time window of the right column
+TIME_WINDOW_US = (-5.0, 20.0)   # plotted part of the -227 to +248 us record
 LINE_COLOR = '#103a71'
 LABEL_FONTSIZE = 12
 TICK_FONTSIZE = 10
@@ -96,30 +96,20 @@ def model_input_axis(mean, std):
 
 
 def plot(time_us, waveforms, means, stds, title, out_stem):
-    fig, axes = plt.subplots(len(CHANNELS), 2, figsize=(12, 13), sharex='col',
-                             gridspec_kw={'width_ratios': [1, 1], 'wspace': 0.45, 'hspace': 0.12})
-    zoom = (time_us >= ZOOM_US[0]) & (time_us <= ZOOM_US[1])
-    for index, label in enumerate(CHANNEL_LABELS):
-        for column, mask in enumerate((slice(None), zoom)):
-            ax = axes[index, column]
-            ax.plot(time_us[mask], waveforms[index, mask], color=LINE_COLOR, lw=0.5,
-                    rasterized=True)
-            ax.axvline(0.0, color='gray', ls=':', lw=0.8)
-            ax.tick_params(labelsize=TICK_FONTSIZE)
-            secondary = ax.secondary_yaxis('right',
-                                           functions=model_input_axis(means[index], stds[index]))
-            secondary.tick_params(labelsize=TICK_FONTSIZE, colors='#b3501b')
-            if column == 0:
-                ax.set_ylabel(f'{label}\n(V)', fontsize=LABEL_FONTSIZE)
-            else:
-                secondary.set_ylabel('Model input', fontsize=LABEL_FONTSIZE - 2, color='#b3501b')
-        axes[index, 0].set_xlim(time_us[0], time_us[-1])
-        axes[index, 1].set_xlim(*ZOOM_US)
-    for ax in axes[-1]:
-        ax.set_xlabel(r'Time from trigger ($\mu$s)', fontsize=LABEL_FONTSIZE)
-    axes[0, 0].set_title('Full record', fontsize=LABEL_FONTSIZE)
-    axes[0, 1].set_title('Around the impact', fontsize=LABEL_FONTSIZE)
-    fig.suptitle(title, fontsize=LABEL_FONTSIZE, y=0.925)
+    fig, axes = plt.subplots(len(CHANNELS), 1, figsize=(7, 12), sharex=True,
+                             gridspec_kw={'hspace': 0.12})
+    window = (time_us >= TIME_WINDOW_US[0]) & (time_us <= TIME_WINDOW_US[1])
+    for ax, label, waveform, mean, std in zip(axes, CHANNEL_LABELS, waveforms, means, stds):
+        ax.plot(time_us[window], waveform[window], color=LINE_COLOR, lw=0.5, rasterized=True)
+        ax.axvline(0.0, color='gray', ls=':', lw=0.8)
+        ax.tick_params(labelsize=TICK_FONTSIZE)
+        ax.set_ylabel(f'{label}\n(V)', fontsize=LABEL_FONTSIZE)
+        secondary = ax.secondary_yaxis('right', functions=model_input_axis(mean, std))
+        secondary.tick_params(labelsize=TICK_FONTSIZE, colors='#b3501b')
+        secondary.set_ylabel('Model input', fontsize=LABEL_FONTSIZE - 2, color='#b3501b')
+    axes[0].set_xlim(*TIME_WINDOW_US)
+    axes[-1].set_xlabel(r'Time from trigger ($\mu$s)', fontsize=LABEL_FONTSIZE)
+    axes[0].set_title(title, fontsize=LABEL_FONTSIZE)
     for suffix in ('png', 'pdf'):
         fig.savefig(f'{out_stem}.{suffix}', dpi=200, bbox_inches='tight')
         print(f'Saved {out_stem}.{suffix}')
